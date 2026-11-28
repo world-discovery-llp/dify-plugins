@@ -31,7 +31,7 @@ Do not invent source IDs, quote IDs, job IDs, successful conversion results or f
 - PDFs and CSVs are uploaded on KontoCSV, not sent through Dify. Tool inputs, metadata and results may be processed by the Dify workspace, workflow and LLMs selected by the user.
 - No payment-card collection, payment links or monetary quote/checkout actions are exposed in this plugin.
 - See [PRIVACY.md](PRIVACY.md), [KontoCSV connector documentation](https://www.kontocsv.de/en/claude-connector), [privacy policy](https://www.kontocsv.de/en/privacy/claude) and [terms](https://www.kontocsv.de/en/terms).
-- Public source: https://github.com/world-discovery-llp/dify-plugins/tree/kontocsv-dify-v0.1.0-source/world-discovery-llp/kontocsv/source
+- Public source: https://github.com/world-discovery-llp/dify-plugins/tree/kontocsv-dify-v0.1.1-source/world-discovery-llp/kontocsv/source
 
 Support: support@kontocsv.de.
 

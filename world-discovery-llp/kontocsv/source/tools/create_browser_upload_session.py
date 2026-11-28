@@ -1,5 +1,5 @@
-from tools._base import KontoCsvTool
+from tools import _base
 
 
-class CreateBrowserUploadSessionTool(KontoCsvTool):
+class CreateBrowserUploadSessionTool(_base.KontoCsvTool):
     mcp_tool_name = "create_browser_upload_session"

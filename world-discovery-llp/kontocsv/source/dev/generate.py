@@ -154,8 +154,8 @@ def main() -> None:
         )
         class_name = "".join(p.title() for p in name.split("_")) + "Tool"
         (ROOT / "tools" / (name + ".py")).write_text(
-            "from tools._base import KontoCsvTool\n\n\n" +
-            f"class {class_name}(KontoCsvTool):\n    mcp_tool_name = \"{name}\"\n",
+            "from tools import _base\n\n\n" +
+            f"class {class_name}(_base.KontoCsvTool):\n    mcp_tool_name = \"{name}\"\n",
             encoding="utf-8",
         )
         contracts.append({

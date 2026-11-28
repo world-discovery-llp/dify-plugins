@@ -1,5 +1,5 @@
-from tools._base import KontoCsvTool
+from tools import _base
 
 
-class PrepareBankStatementConversionTool(KontoCsvTool):
+class PrepareBankStatementConversionTool(_base.KontoCsvTool):
     mcp_tool_name = "prepare_bank_statement_conversion"

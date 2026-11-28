@@ -1,5 +1,5 @@
-from tools._base import KontoCsvTool
+from tools import _base
 
 
-class CompleteBrowserUploadTool(KontoCsvTool):
+class CompleteBrowserUploadTool(_base.KontoCsvTool):
     mcp_tool_name = "complete_browser_upload"

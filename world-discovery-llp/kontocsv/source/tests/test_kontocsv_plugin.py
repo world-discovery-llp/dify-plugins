@@ -164,5 +164,14 @@ class OAuthTests(unittest.TestCase):
         self.assertEqual(updated.credentials["refresh_token"], "old-refresh")
 
 
+class RuntimeRegistrationTests(unittest.TestCase):
+    def test_full_sdk_runtime_registration(self):
+        import subprocess
+        root = Path(__file__).resolve().parents[1] / "src"
+        result = subprocess.run([sys.executable, "-c", "import main; print('KONTOCSV_RUNTIME_READY')"], cwd=root, capture_output=True, text=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("KONTOCSV_RUNTIME_READY", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
