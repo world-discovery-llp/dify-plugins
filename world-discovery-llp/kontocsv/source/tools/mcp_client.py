@@ -90,7 +90,11 @@ def call_mcp(name: str, arguments: dict[str, Any], access_token: str, *, http=re
         raise KontoCsvMcpError("Connect a KontoCSV account through OAuth first.")
     args = validate_arguments(name, arguments)
     message = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
-               "params": {"name": name, "arguments": args}}
+               "params": {"name": name, "arguments": args, "_meta": {
+                   "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                   "io.modelcontextprotocol/clientInfo": {"name": "KontoCSV Dify", "version": "0.1.2"},
+                   "io.modelcontextprotocol/clientCapabilities": {},
+               }}}
     try:
         response = http.post(
             MCP_ENDPOINT,
@@ -98,7 +102,9 @@ def call_mcp(name: str, arguments: dict[str, Any], access_token: str, *, http=re
                 "Authorization": f"Bearer {access_token}",
                 "Accept": "application/json, text/event-stream",
                 "Content-Type": "application/json",
-                "MCP-Protocol-Version": "2025-06-18",
+                "MCP-Protocol-Version": "2026-07-28",
+                "Mcp-Method": "tools/call",
+                "Mcp-Name": name,
             },
             json=message, timeout=(5, 45), allow_redirects=False, stream=True,
         )
@@ -110,7 +116,7 @@ def call_mcp(name: str, arguments: dict[str, Any], access_token: str, *, http=re
         if response.status_code == 429:
             raise KontoCsvMcpError("The KontoCSV request limit was reached.")
         if response.status_code != 200:
-            raise KontoCsvMcpError("KontoCSV could not complete the tool request.")
+            raise KontoCsvMcpError(f"KontoCSV could not complete the tool request (HTTP {response.status_code}).")
         chunks: list[bytes] = []
         size = 0
         for part in response.iter_content(chunk_size=8192):
@@ -126,7 +132,7 @@ def call_mcp(name: str, arguments: dict[str, Any], access_token: str, *, http=re
     if reply.get("jsonrpc") != "2.0" or reply.get("id") != 1 or "error" in reply:
         raise KontoCsvMcpError("KontoCSV rejected the tool request.")
     result = reply.get("result")
-    if not isinstance(result, dict) or result.get("isError"):
+    if not isinstance(result, dict) or result.get("isError") or result.get("resultType", "complete") != "complete":
         raise KontoCsvMcpError("KontoCSV could not complete that operation.")
     structured = result.get("structuredContent")
     if isinstance(structured, dict):

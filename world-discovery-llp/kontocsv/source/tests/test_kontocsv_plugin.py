@@ -92,6 +92,11 @@ class ContractTests(unittest.TestCase):
                 assert kwargs["allow_redirects"] is False
                 assert kwargs["json"]["params"]["name"] == "get_credit_balance"
                 assert kwargs["headers"]["Authorization"] == "Bearer test-token"
+                assert kwargs["headers"]["MCP-Protocol-Version"] == "2026-07-28"
+                assert kwargs["headers"]["Mcp-Method"] == "tools/call"
+                assert kwargs["headers"]["Mcp-Name"] == "get_credit_balance"
+                assert kwargs["json"]["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"] == "2026-07-28"
+                assert kwargs["json"]["params"]["_meta"]["io.modelcontextprotocol/clientCapabilities"] == {}
                 return response
         self.assertEqual(call_mcp("get_credit_balance", {}, "test-token", http=MockHttp()),
                          {"availableCredits": 7})
@@ -118,6 +123,32 @@ class ContractTests(unittest.TestCase):
         self.assertEqual(len(TOOLS), 8)
         self.assertFalse(any("checkout" in n or "quote_bank_statement" in n or "ingest_attached" in n
                              for n in TOOLS))
+
+
+    def test_http_status_reported_without_raw_body(self):
+        class MockHttp:
+            def post(self, url, **kwargs):
+                return FakeResponse(b"private-secret", status=400)
+        with self.assertRaises(KontoCsvMcpError) as ctx:
+            call_mcp("get_credit_balance", {}, "test-token", http=MockHttp())
+        self.assertIn("HTTP 400", str(ctx.exception))
+        self.assertNotIn("private-secret", str(ctx.exception))
+
+    def test_noncomplete_modern_result_rejected(self):
+        class MockHttp:
+            def post(self, url, **kwargs):
+                return FakeResponse(json.dumps({"jsonrpc":"2.0","id":1,"result":{"resultType":"input_required","structuredContent":{"availableCredits":7}}}).encode())
+        with self.assertRaises(KontoCsvMcpError):
+            call_mcp("get_credit_balance", {}, "test-token", http=MockHttp())
+
+    def test_tool_failure_is_not_successful_text_output(self):
+        from tools._base import KontoCsvTool
+        class FakeTool:
+            mcp_tool_name = "get_credit_balance"
+            runtime = SimpleNamespace(credentials={"access_token":"test-token"})
+        with patch("tools._base.call_mcp", side_effect=KontoCsvMcpError("Sanitized failure")):
+            with self.assertRaisesRegex(RuntimeError,"Sanitized failure"):
+                list(KontoCsvTool._invoke(FakeTool(), {}))
 
 
 class OAuthTests(unittest.TestCase):

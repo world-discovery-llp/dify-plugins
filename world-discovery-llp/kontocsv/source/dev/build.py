@@ -8,7 +8,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT=Path(__file__).resolve().parent
 SOURCE=ROOT/"src"
-BASENAME="kontocsv-0.1.1.difypkg"
+BASENAME="kontocsv-0.1.2.difypkg"
 
 def build(repo_url: str) -> Path:
     out=ROOT/BASENAME

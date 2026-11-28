@@ -27,4 +27,4 @@ class KontoCsvTool(Tool):
             )
             yield self.create_json_message(result)
         except KontoCsvMcpError as exc:
-            yield self.create_text_message(str(exc))
+            raise RuntimeError(str(exc)) from None

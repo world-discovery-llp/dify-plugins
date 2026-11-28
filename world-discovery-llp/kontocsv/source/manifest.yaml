@@ -1,4 +1,4 @@
-version: 0.1.1
+version: 0.1.2
 type: plugin
 author: world-discovery-llp
 name: kontocsv
@@ -30,7 +30,7 @@ meta:
   minimum_dify_version: 1.7.1
 created_at: '2026-11-28T12:00:00Z'
 privacy: PRIVACY.md
-repo: https://github.com/world-discovery-llp/dify-plugins/tree/kontocsv-dify-v0.1.1-source/world-discovery-llp/kontocsv/source
+repo: https://github.com/world-discovery-llp/dify-plugins/tree/kontocsv-dify-v0.1.2-source/world-discovery-llp/kontocsv/source
 contact: support@kontocsv.de
 network:
   domains:
